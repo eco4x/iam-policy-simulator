@@ -1,58 +1,34 @@
+# Run Identity Lab
 
-# 📥 How to Download and Run IAM Policy Simulator
+## Requirements
 
-Thank you for checking out this tool! Follow the steps below to get started.
+- Python 3.10 or later
+- No package installation required
 
----
+## Start
 
-## 🔽 Download the Project
-
-### **Option 1: Download ZIP**
-
-1. Go to the GitHub repository page
-2. Click the green **Code** button
-3. Select **Download ZIP**
-4. Extract the ZIP file to your device
-
----
-
-### **Option 2: Clone the Repository (Requires Git)**
-
-Open your terminal and run:
+From the repository root:
 
 ```bash
-git clone https://github.com/eco4x/iam-policy-simulator.git
-cd iam-policy-simulator
+python run.py
 ```
 
----
+Open `http://localhost:8000` in a browser. On a phone, connect to the same trusted network and browse to the computer's LAN address and port, or use a hosted preview URL. **Do not expose this unauthenticated training server on an untrusted network.**
 
-## ▶️ Run the Tool
+To use another port, run `PORT=8080 python run.py`. To use a separate data file, set `IAM_SIMULATOR_DATA` before launching. Default demo data is saved locally to `.iam-data.json` after the first change.
 
-Make sure you have **Python 3** installed.
+## Workflows
 
-Run the script using:
+- **Overview:** view sample identities, account states, roles, and pending requests.
+- **Identity directory:** create fictional users, enable/disable accounts, assign/revoke roles, inspect inherited permissions, and create roles.
+- **Access simulator:** test a user-permission pair and read the allow/deny explanation. Try all three scenario cards.
+- **IT service desk:** create a ticket with fictional details, then approve, reject, or resolve it.
+- **Audit trail:** review simulated changes and access decisions. Reset the demo here.
 
-```bash
-python iam_policy_simulator.py
-```
+## Reset or stop
 
----
+Choose **Audit trail → Reset demo data** to discard the current local state. Stop the server with `Ctrl+C` in its terminal.
 
-## ⚙️ What You Can Do
+## Safety
 
-* Create and manage roles
-* Assign permissions to roles (e.g., read, write, delete)
-* Create users and assign them roles
-* Simulate access control decisions (ALLOW / DENY)
-* Save and load IAM configurations (JSON format)
-
----
-
-## ⚠️ Fixes Applied
-
-* Corrected GitHub username (`ECOhotz27` → `eco4x`)
-* Fixed spacing, grammar, and formatting
-* Removed unnecessary symbols and inconsistent punctuation
-* Standardized command formatting
-
+Never enter real credentials, personal data, or production policy content. The app has no operator authentication, production enforcement, or tamper-proof logging. See [Architecture and security design notes](docs/ARCHITECTURE.md) and the [instructor guide](docs/INSTRUCTOR_GUIDE.md).

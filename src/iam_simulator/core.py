@@ -1,7 +1,7 @@
-"""Core logic for the IAM Policy Simulator homelab.
+"""A small, explainable RBAC policy engine for the learning simulator.
 
-This module deliberately contains no interactive input/output so it can be tested.
-It is an educational RBAC prototype, not a production IAM service.
+This module deliberately contains no web or terminal I/O. It is an educational
+model, not a production identity provider or authorization service.
 """
 from __future__ import annotations
 
@@ -23,9 +23,13 @@ class IAMStore:
 
     @staticmethod
     def _required(value: str, field: str) -> str:
+        if not isinstance(value, str):
+            raise IAMError(f"{field} must be text")
         cleaned = value.strip()
         if not cleaned:
             raise IAMError(f"{field} cannot be empty")
+        if len(cleaned) > 120 or any(ord(char) < 32 for char in cleaned):
+            raise IAMError(f"{field} must be 1–120 printable characters")
         return cleaned
 
     def _audit(self, actor: str, action: str, target: str, result: str) -> None:
@@ -36,6 +40,8 @@ class IAMStore:
             "target": target,
             "result": result,
         })
+        if len(self.audit_log) > 500:
+            del self.audit_log[:-500]
 
     def create_user(self, username: str, actor: str = "system") -> None:
         username = self._required(username, "Username")
@@ -65,6 +71,8 @@ class IAMStore:
         permission = self._required(permission, "Permission")
         if role not in self.roles:
             raise IAMError(f"Unknown role: {role}")
+        if permission in self.roles[role]:
+            raise IAMError("Permission is already assigned to this role")
         self.roles[role].add(permission)
         self._audit(actor, "grant_permission", f"{role}:{permission}", "success")
 
@@ -83,6 +91,8 @@ class IAMStore:
             raise IAMError(f"Unknown user: {username}")
         if role not in self.roles:
             raise IAMError(f"Unknown role: {role}")
+        if role in self.users[username]["roles"]:
+            raise IAMError("Role is already assigned to this user")
         self.users[username]["roles"].add(role)
         self._audit(actor, "assign_role", f"{username}:{role}", "success")
 
@@ -94,21 +104,27 @@ class IAMStore:
         self.users[username]["roles"].remove(role)
         self._audit(actor, "revoke_role", f"{username}:{role}", "success")
 
-    def check_access(self, username: str, permission: str, actor: str = "system") -> bool:
+    def explain_access(self, username: str, permission: str, actor: str = "simulator") -> dict[str, str | bool]:
+        """Evaluate one request and return a human-readable decision explanation."""
         username = self._required(username, "Username")
         permission = self._required(permission, "Permission")
         user = self.users.get(username)
-        if user is None or not user["active"]:
-            self._audit(actor, "access_check", f"{username}:{permission}", "denied")
-            return False
+        matched_role = None
+        if user is None:
+            allowed, reason = False, "Identity does not exist; access is denied by default."
+        elif not user["active"]:
+            allowed, reason = False, "Account is disabled; disabled identities cannot access resources."
+        else:
+            matched_role = next((role for role in sorted(user["roles"])
+                                 if permission in self.roles.get(role, set())), None)
+            allowed = matched_role is not None
+            reason = (f"Permission is granted by the {matched_role} role."
+                      if allowed else "No assigned role grants this permission; access is denied by default.")
+        self._audit(actor, "access_check", f"{username}:{permission}", "granted" if allowed else "denied")
+        return {"allowed": allowed, "reason": reason, "matched_role": matched_role or ""}
 
-        allowed = any(
-            permission in self.roles.get(role, set())
-            for role in user["roles"]
-        )
-        self._audit(actor, "access_check", f"{username}:{permission}",
-                    "granted" if allowed else "denied")
-        return allowed
+    def check_access(self, username: str, permission: str, actor: str = "system") -> bool:
+        return bool(self.explain_access(username, permission, actor)["allowed"])
 
     def review_user(self, username: str) -> dict[str, Any]:
         username = self._required(username, "Username")

@@ -1,40 +1,28 @@
-# IAM Policy Simulator — Homelab Roadmap
+# Identity Lab — Roadmap
 
-## Project purpose
-An educational Identity and Access Management (IAM) security prototype for a single organisation. It demonstrates how identities, roles, permissions, access decisions, and audit evidence fit together.
+## Current showcase release
 
-This is a learning homelab, not a production identity provider or enterprise IAM service.
+- Responsive browser interface for desktop and phones.
+- RBAC policy engine with deny-by-default decisions and clear explanations.
+- Fictional identity lifecycle controls, role catalog, and effective-access review.
+- Access simulation scenarios for leaver, least-privilege, and job-aligned access.
+- Simulated IT support request, approval/rejection, and role fulfilment.
+- Versioned local JSON persistence and a readable audit trail.
+- Automated core and HTTP integration tests, instructor guide, threat notes, and portfolio walkthrough.
 
-## Three-day showcase target
+## Next learning milestones
 
-### Day 1 — Core access control
-- Establish a documented baseline.
-- Separate core IAM logic from terminal input/output.
-- Implement user and role creation, role assignment, permission grant/revoke, and access checks.
-- Enforce deny-by-default and reject unknown identities or roles.
-- Add automated tests for the core access-control paths.
+1. Add policy and persistence property-based/fuzz testing.
+2. Add a structured decision trace for multiple role matches and explicit policy conditions.
+3. Add time-bounded access requests with simulated expiry and access recertification.
+4. Add SCIM-style lifecycle event exercises using synthetic data.
+5. Add a database-backed persistence adapter with schema migrations and concurrent-write tests.
+6. Add optional export of sanitized events for a local SIEM exercise.
 
-### Day 2 — Security visibility
-- Record identity, role, permission, and access-decision events.
-- Add basic least-privilege review findings.
-- Add inactive-account and excessive-access checks.
-- Test both permitted and denied scenarios.
+## Only after a new threat model
 
-### Day 3 — Evidence and communication
-- Run the test suite and record actual results.
-- Document the threat model and limitations.
-- Capture terminal screenshots and a short walkthrough.
-- Update the README with setup, capabilities, and evidence.
-- Publish a LinkedIn post linking to the repository.
+Consider authenticated operator identities, independently attributable approvals, an established web framework, database and deployment security, TLS, CSRF controls where applicable, monitoring, backups, accessibility testing, and external protected audit storage. These changes would still require a full security review; this project is not production-ready today.
 
-## Later milestones
-1. Persistent storage with schema validation and safe file handling.
-2. Authentication demonstrations using secure password hashing.
-3. Attribute-based access control (ABAC) policies.
-4. Privileged access workflows and time-limited elevation.
-5. Access certification and joiner-mover-leaver workflows.
-6. API and dashboard, only after the core security model is stable.
-7. Optional SIEM export and identity-event detection.
+## Quality rule
 
-## Showcase rule
-Only describe capabilities that exist in the repository and have been tested. Clearly label simulated controls and planned features.
+Do not advertise planned work as complete. Every new security property should have a documented threat it addresses, tests, and explicit limitations.
