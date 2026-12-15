@@ -1,35 +1,27 @@
-# Baseline Assessment
+# Baseline assessment and implementation update
 
-## Scope
-A source-level review of the original Python CLI implementation in `IAM PS CODE`.
+## Initial baseline
 
-## Existing capabilities
-- In-memory user and role dictionaries.
-- Role-permission assignment.
-- User-role assignment.
-- Access checks based on permissions inherited from assigned roles.
-- JSON save/load functionality.
+The original `IAM PS CODE` script was a single-file interactive Python program with global dictionaries and basic JSON save/load. It supported creating users/roles, adding permissions, role assignment, access checks, and listing. It did not include account status, revocation actions, structured tests, decision explanations, a browser UI, or safe persistence validation. This was a source-level review of the repository's original prototype, not a penetration test.
 
-## Findings from the initial review
+## Improvements implemented
 
-| Area | Baseline observation | Security / engineering implication |
+| Finding | Current implementation | Evidence |
 |---|---|---|
-| Authorization | Access is allowed when any assigned role contains the requested permission | Basic RBAC model; no explicit deny rules or contextual conditions |
-| Default behaviour | Unknown users are rejected; unmatched permissions are denied | A useful starting point for deny-by-default |
-| Account lifecycle | No active/disabled account state | A user cannot be suspended without removing the identity |
-| Revocation | No menu action to remove roles or permissions | Least-privilege changes are difficult to demonstrate |
-| Auditability | No durable record of administrative changes or access decisions | Investigations cannot reconstruct who changed access or why |
-| Input validation | Names and permissions are accepted with minimal validation | Empty or inconsistent values can enter the policy data |
-| Persistence | JSON load assumes expected object shapes and catches only missing files | Malformed or unexpected data may cause runtime errors |
-| Testing | No automated test suite was present in the reviewed baseline | Regressions and security properties are not verified automatically |
-| Architecture | Business logic and interactive CLI are in one script | Harder to test and extend safely |
+| Core logic coupled to CLI input/output | Extracted reusable `IAMStore` in `src/iam_simulator/core.py` | Unit tests exercise it without UI |
+| Basic RBAC had little explanation | Access evaluation returns decision, reason, and matched role | Access simulator and core/API tests |
+| Stale accounts could not be represented | Account enable/disable state; disabled users are denied | Directory and disabled-user tests |
+| No access revocation operations | Role and permission revoke operations | Directory actions and core tests |
+| No support workflow | Simulated ticket creation and approval/rejection/fulfilment | HTTP integration tests and instructor guide |
+| Persistence trusted file contents | Versioned JSON loader validates key data shapes and fails closed; atomic replacement | Snapshot round-trip test |
+| No audit events | UTC action/decision events in local state | Audit view and tests |
+| CLI was not mobile-friendly | Responsive browser UI with small-screen layouts | Manual responsive review; browser automation is a future enhancement |
+| No learning pathway | Added instructor exercises, architecture notes, threat model, and recruiter story | `docs/` |
 
-## Initial risk priorities
-1. Add automated tests around authorization decisions.
-2. Add permission and role revocation.
-3. Add account disablement and ensure disabled users are denied.
-4. Add audit events for security-relevant actions.
-5. Validate persisted data before trusting it.
+## Remaining material risks
+
+No operator authentication or session management, no protected resource enforcement, no real approval identity or separation of duties, no secure deployment controls, no transaction/concurrency guarantees across processes, no encrypted or immutable audit storage, and no production identity integrations. The local server binds to all interfaces for hosted preview support and must not be exposed to untrusted networks.
 
 ## Assessment limitations
-This is a source-code review of the initial repository version, not a penetration test, formal audit, or assessment of a production deployment. Findings should be updated as implementation changes.
+
+The automated tests verify selected behaviors. They are not a penetration test, comprehensive code audit, accessibility audit, browser compatibility certification, or assessment of a deployed service. The simulator is for controlled learning with fictional data only.
